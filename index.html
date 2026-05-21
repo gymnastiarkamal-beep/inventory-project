@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Proyek</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f8f8f6;color:#1a1a18;padding:2rem}
+.app{max-width:1100px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.topbar h1{font-size:19px;font-weight:500}
+.topbar p{font-size:13px;color:#666;margin-top:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #e5e5e2;margin-bottom:1.25rem}
+.tab{padding:8px 16px;font-size:14px;cursor:pointer;border:none;background:none;color:#666;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:500}
+.tab:hover:not(.active){color:#1a1a18}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.stat{background:#f0efea;border-radius:8px;padding:12px 14px}
+.stat-label{font-size:12px;color:#666;margin-bottom:5px}
+.stat-value{font-size:20px;font-weight:500}
+.stat-value.blue{color:#185FA5}.stat-value.green{color:#1D9E75}.stat-value.amber{color:#BA7517}.stat-value.red{color:#E24B4A}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{flex:1;min-width:120px;font-size:14px;padding:0 12px;height:36px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a18}
+.btn{height:36px;padding:0 14px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a18;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f0efea}
+.btn.primary{background:#185FA5;color:#fff;border-color:#185FA5}.btn.primary:hover{background:#0C447C}
+.btn.success{background:#1D9E75;color:#fff;border-color:#1D9E75}.btn.success:hover{background:#0F6E56}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.danger{color:#E24B4A;border-color:transparent;background:transparent;padding:0 8px}.btn.danger:hover{background:#FCEBEB}
+.tw{border:1px solid #e5e5e2;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th{background:#f0efea;color:#666;font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;text-align:left;border-bottom:1px solid #e5e5e2}
+td{padding:10px 12px;border-bottom:1px solid #e5e5e2;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8f8f6}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:500}
+.badge.tersedia{background:#EAF3DE;color:#3B6D11}.badge.dipakai{background:#E6F1FB;color:#185FA5}
+.badge.sedikit{background:#FAEEDA;color:#854F0B}.badge.habis{background:#FCEBEB;color:#A32D2D}
+.badge.rusak{background:#EEEDFE;color:#3C3489}
+.badge.pending{background:#FAEEDA;color:#854F0B}.badge.disetujui{background:#EAF3DE;color:#3B6D11}
+.badge.ditolak{background:#FCEBEB;color:#A32D2D}.badge.selesai{background:#E6F1FB;color:#185FA5}
+.badge.dipinjam{background:#E6F1FB;color:#185FA5}.badge.dikembalikan{background:#EAF3DE;color:#3B6D11}
+.badge.hilang{background:#FCEBEB;color:#A32D2D}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#f0efea;color:#666}
+.empty{text-align:center;padding:2.5rem;color:#999;font-size:14px}
+.section-title{font-size:15px;font-weight:500;margin-bottom:1rem}
+.card{background:#fff;border:1px solid #e5e5e2;border-radius:12px;padding:1.25rem}
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:13px;color:#666;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:0 12px;height:36px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a18;font-size:14px;font-family:inherit}
+.form-group textarea{height:72px;padding:8px 12px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.req-card{background:#fff;border:1px solid #e5e5e2;border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px}
+.req-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.req-meta{font-size:12px;color:#666;margin-top:3px}
+.req-items{font-size:13px;color:#666;background:#f8f8f6;border-radius:8px;padding:8px 12px;margin-top:8px}
+.req-actions{display:flex;gap:6px;margin-top:10px}
+.riv-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e5e5e2}
+.riv-row:last-child{border-bottom:none}
+.riv-icon{width:36px;height:36px;border-radius:50%;background:#f0efea;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.riv-body{flex:1;min-width:0}
+.riv-title{font-size:14px;font-weight:500}
+.riv-sub{font-size:12px;color:#666;margin-top:2px}
+.riv-right{text-align:right;flex-shrink:0}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem}
+.alert.success{background:#EAF3DE;color:#3B6D11;border:1px solid #97C459}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:1.5rem;width:440px;max-width:95vw;border:1px solid #e5e5e2}
+.modal h2{font-size:16px;font-weight:500;margin-bottom:1rem}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1><i class="ti ti-tools" style="font-size:19px;vertical-align:-2px;margin-right:7px"></i>Inventory Proyek</h1>
+      <p>Material, peralatan & kebutuhan proyek konstruksi</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('inventory',this)"><i class="ti ti-box" style="font-size:14px;margin-right:5px"></i>Inventory</button>
+    <button class="tab" onclick="switchTab('riwayat',this)"><i class="ti ti-history" style="font-size:14px;margin-right:5px"></i>Riwayat Penggunaan</button>
+    <button class="tab" onclick="switchTab('request',this)"><i class="ti ti-clipboard-list" style="font-size:14px;margin-right:5px"></i>Request Material</button>
+  </div>
+
+  <!-- TAB INVENTORY -->
+  <div id="tab-inventory">
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Total Item</div><div class="stat-value blue" id="s-total">0</div></div>
+      <div class="stat"><div class="stat-label">Tersedia</div><div class="stat-value green" id="s-tersedia">0</div></div>
+      <div class="stat"><div class="stat-label">Stok Menipis</div><div class="stat-value amber" id="s-sedikit">0</div></div>
+      <div class="stat"><div class="stat-label">Habis / Rusak</div><div class="stat-value red" id="s-kritis">0</div></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Cari nama / kode..." oninput="renderInv()">
+      <select id="fkat" onchange="renderInv()">
+        <option value="">Semua Kategori</option>
+        <option>Material Bangunan</option><option>Alat Berat</option><option>Alat Tangan</option><option>K3 & Safety</option><option>Elektrikal</option>
+      </select>
+      <select id="fst" onchange="renderInv()">
+        <option value="">Semua Status</option>
+        <option value="tersedia">Tersedia</option><option value="dipakai">Sedang Dipakai</option><option value="sedikit">Stok Sedikit</option><option value="habis">Habis</option><option value="rusak">Rusak</option>
+      </select>
+      <button class="btn primary" onclick="openInvModal()"><i class="ti ti-plus"></i> Tambah Item</button>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th style="width:88px">Kode</th><th style="width:auto">Nama Item</th>
+          <th style="width:110px">Kategori</th><th style="width:75px">Qty</th>
+          <th style="width:90px">Status</th><th style="width:80px">Aksi</th>
+        </tr></thead>
+        <tbody id="inv-tbl"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB RIWAYAT -->
+  <div id="tab-riwayat" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="riv-search" placeholder="Cari nama alat / petugas..." oninput="renderRiv()">
+      <select id="riv-fst" onchange="renderRiv()">
+        <option value="">Semua Status</option>
+        <option value="dipinjam">Dipinjam</option><option value="dikembalikan">Dikembalikan</option><option value="hilang">Hilang/Rusak</option>
+      </select>
+      <button class="btn primary" onclick="openRivModal()"><i class="ti ti-plus"></i> Catat Penggunaan</button>
+    </div>
+    <div class="tw" style="padding:0 1rem" id="riv-list"></div>
+  </div>
+
+  <!-- TAB REQUEST -->
+  <div id="tab-request" style="display:none">
+    <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.25rem">
+      <div>
+        <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title" style="margin:0">Daftar Request</div>
+          <select id="req-fst" onchange="renderReq()" style="height:32px;font-size:13px;padding:0 10px;border:1px solid #ccc;border-radius:8px;background:#fff">
+            <option value="">Semua Status</option>
+            <option value="pending">Pending</option><option value="disetujui">Disetujui</option><option value="ditolak">Ditolak</option><option value="selesai">Selesai</option>
+          </select>
+        </div>
+        <div id="req-list"></div>
+      </div>
+      <div>
+        <div class="section-title">Form Request Baru</div>
+        <div class="card">
+          <div id="req-alert" style="display:none"></div>
+          <div class="form-group"><label>Nama Pemohon</label><input id="rq-nama" placeholder="cth: Budi Santoso"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Proyek</label><select id="rq-proyek"><option>Gedung A - Jakarta</option><option>Jembatan B - Surabaya</option><option>Perumahan C - Bandung</option></select></div>
+            <div class="form-group"><label>Tanggal Butuh</label><input id="rq-tgl" type="date"></div>
+          </div>
+          <div class="form-group">
+            <label>Item yang Diminta</label>
+            <div id="rq-items-wrap"></div>
+            <button class="btn sm" style="margin-top:8px" onclick="addReqItem()"><i class="ti ti-plus"></i> Tambah item</button>
+          </div>
+          <div class="form-group"><label>Keterangan</label><textarea id="rq-ket" placeholder="Keperluan / catatan tambahan..."></textarea></div>
+          <div class="form-group"><label>Prioritas</label><select id="rq-prior"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="very-urgent">Sangat Urgent</option></select></div>
+          <button class="btn success" style="width:100%;justify-content:center" onclick="submitReq()"><i class="ti ti-send"></i> Kirim Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INVENTORY -->
+<div class="modal-overlay" id="inv-modal-bg">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2 id="inv-modal-title">Tambah Item</h2>
+    <div class="form-row"><div class="form-group"><label>Kode Item</label><input id="im-kode" placeholder="MTR-001" maxlength="12"></div><div class="form-group"><label>Kategori</label><select id="im-kat"><option>Material Bangunan</option><option>Alat Berat</option><option>Alat Tangan</option><option>K3 & Safety</option><option>Elektrikal</option></select></div></div>
+    <div class="form-group"><label>Nama Item</label><input id="im-nama" placeholder="Nama material / alat"></div>
+    <div class="form-row"><div class="form-group"><label>Qty</label><input id="im-qty" type="number" min="0" placeholder="0"></div><div class="form-group"><label>Satuan</label><select id="im-sat"><option>pcs</option><option>unit</option><option>kg</option><option>m</option><option>m²</option><option>m³</option><option>liter</option><option>zak</option><option>roll</option><option>set</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Stok Min</label><input id="im-min" type="number" min="0" placeholder="0"></div><div class="form-group"><label>Status</label><select id="im-st"><option value="tersedia">Tersedia</option><option value="dipakai">Sedang Dipakai</option><option value="sedikit">Stok Sedikit</option><option value="habis">Habis</option><option value="rusak">Rusak</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Proyek</label><select id="im-pry"><option>Gedung A - Jakarta</option><option>Jembatan B - Surabaya</option><option>Perumahan C - Bandung</option></select></div><div class="form-group"><label>Lokasi</label><input id="im-lok" placeholder="Rak / Gudang"></div></div>
+    <div class="modal-actions"><button class="btn" onclick="closeInvModal()">Batal</button><button class="btn primary" onclick="simpanInv()"><i class="ti ti-check"></i> Simpan</button></div>
+  </div>
+</div>
+
+<!-- MODAL RIWAYAT -->
+<div class="modal-overlay" id="riv-modal-bg">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Catat Penggunaan Alat</h2>
+    <div class="form-group"><label>Pilih Alat / Material</label><select id="rv-item"><option value="">-- Pilih Item --</option></select></div>
+    <div class="form-row"><div class="form-group"><label>Nama Petugas</label><input id="rv-petugas" placeholder="Nama petugas"></div><div class="form-group"><label>Proyek</label><select id="rv-pry"><option>Gedung A - Jakarta</option><option>Jembatan B - Surabaya</option><option>Perumahan C - Bandung</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Tanggal Pinjam</label><input id="rv-tgl" type="date"></div><div class="form-group"><label>Qty Dipakai</label><input id="rv-qty" type="number" min="1" placeholder="1"></div></div>
+    <div class="form-group"><label>Status</label><select id="rv-st"><option value="dipinjam">Dipinjam</option><option value="dikembalikan">Dikembalikan</option><option value="hilang">Hilang/Rusak</option></select></div>
+    <div class="form-group"><label>Catatan</label><textarea id="rv-ket" placeholder="Kondisi alat, keperluan, dll..."></textarea></div>
+    <div class="modal-actions"><button class="btn" onclick="closeRivModal()">Batal</button><button class="btn primary" onclick="simpanRiv()"><i class="ti ti-check"></i> Simpan</button></div>
+  </div>
+</div>
+
+<script>
+let inv=[
+  {id:1,kode:'MTR-001',nama:'Besi Beton D13',kat:'Material Bangunan',qty:850,min:200,sat:'kg',status:'tersedia',proyek:'Gedung A - Jakarta',lok:'Gudang Utama Rak 1'},
+  {id:2,kode:'MTR-002',nama:'Semen Portland Tiga Roda',kat:'Material Bangunan',qty:40,min:50,sat:'zak',status:'sedikit',proyek:'Gedung A - Jakarta',lok:'Gudang Utama Rak 2'},
+  {id:3,kode:'ALB-001',nama:'Excavator CAT 320D',kat:'Alat Berat',qty:1,min:1,sat:'unit',status:'dipakai',proyek:'Jembatan B - Surabaya',lok:'Site Lapangan'},
+  {id:4,kode:'ALT-001',nama:'Bor Listrik Bosch',kat:'Alat Tangan',qty:0,min:3,sat:'pcs',status:'habis',proyek:'Perumahan C - Bandung',lok:'Gudang Alat'},
+  {id:5,kode:'K3-001',nama:'Helm Safety Proyek',kat:'K3 & Safety',qty:35,min:20,sat:'pcs',status:'tersedia',proyek:'Gedung A - Jakarta',lok:'Pos K3'},
+  {id:6,kode:'K3-002',nama:'Harness Full Body',kat:'K3 & Safety',qty:2,min:10,sat:'pcs',status:'sedikit',proyek:'Jembatan B - Surabaya',lok:'Pos K3'},
+  {id:7,kode:'ELK-001',nama:'Kabel NYY 4x10mm',kat:'Elektrikal',qty:0,min:50,sat:'m',status:'rusak',proyek:'Gedung A - Jakarta',lok:'Gudang Elektrikal'},
+  {id:8,kode:'MTR-003',nama:'Triplek 18mm',kat:'Material Bangunan',qty:120,min:40,sat:'pcs',status:'tersedia',proyek:'Perumahan C - Bandung',lok:'Gudang Utama Rak 4'},
+  {id:9,kode:'ALT-002',nama:'Mesin Las Listrik',kat:'Alat Tangan',qty:3,min:2,sat:'unit',status:'tersedia',proyek:'Jembatan B - Surabaya',lok:'Gudang Alat'},
+  {id:10,kode:'ELK-002',nama:'Panel MCB 3 Phase',kat:'Elektrikal',qty:5,min:2,sat:'unit',status:'tersedia',proyek:'Gedung A - Jakarta',lok:'Gudang Elektrikal'},
+];
+let invNextId=11,invEditId=null;
+let riwayat=[
+  {id:1,itemId:3,nama:'Excavator CAT 320D',petugas:'Eko Prasetyo',proyek:'Jembatan B - Surabaya',tgl:'2025-05-10',qty:1,sat:'unit',status:'dipinjam',ket:'Pekerjaan galian fondasi'},
+  {id:2,itemId:9,nama:'Mesin Las Listrik',petugas:'Doni Irawan',proyek:'Jembatan B - Surabaya',tgl:'2025-05-08',qty:2,sat:'unit',status:'dikembalikan',ket:'Pemasangan besi jembatan — kondisi baik'},
+  {id:3,itemId:5,nama:'Helm Safety Proyek',petugas:'Siti Rahayu',proyek:'Gedung A - Jakarta',tgl:'2025-05-12',qty:10,sat:'pcs',status:'dipinjam',ket:'Distribusi ke tim lantai 3'},
+  {id:4,itemId:4,nama:'Bor Listrik Bosch',petugas:'Hendra Gunawan',proyek:'Perumahan C - Bandung',tgl:'2025-05-05',qty:2,sat:'pcs',status:'hilang',ket:'Tidak ditemukan setelah shift malam'},
+];
+let rivNextId=5;
+let requests=[
+  {id:1,nama:'Agus Salim',proyek:'Gedung A - Jakarta',tgl:'2025-05-20',items:[{nama:'Cat Tembok Putih',qty:20,sat:'kaleng'},{nama:'Kuas Roll 20cm',qty:10,sat:'pcs'}],ket:'Untuk finishing lantai 5',prior:'urgent',status:'pending',tglReq:'2025-05-14'},
+  {id:2,nama:'Rina Wulandari',proyek:'Perumahan C - Bandung',tgl:'2025-05-18',items:[{nama:'Paku 3 inch',qty:5,sat:'kg'},{nama:'Kayu Reng 2x3',qty:50,sat:'batang'}],ket:'Pemasangan rangka atap blok C',prior:'normal',status:'disetujui',tglReq:'2025-05-12'},
+  {id:3,nama:'Fajar Nugroho',proyek:'Jembatan B - Surabaya',tgl:'2025-05-16',items:[{nama:'Besi Hollow 4x4',qty:100,sat:'batang'}],ket:'Pagar pengaman tepi jembatan',prior:'very-urgent',status:'selesai',tglReq:'2025-05-10'},
+];
+let reqNextId=4;
+let reqItems=[{nama:'',qty:'',sat:'pcs'}];
+
+const stLabel={tersedia:'Tersedia',dipakai:'Sedang Dipakai',sedikit:'Stok Sedikit',habis:'Habis',rusak:'Rusak'};
+const rivLabel={dipinjam:'Dipinjam',dikembalikan:'Dikembalikan',hilang:'Hilang/Rusak'};
+const reqLabel={pending:'Pending',disetujui:'Disetujui',ditolak:'Ditolak',selesai:'Selesai'};
+const priorLabel={normal:'Normal',urgent:'Urgent','very-urgent':'Sangat Urgent'};
+
+function switchTab(t,el){
+  ['inventory','riwayat','request'].forEach(x=>document.getElementById('tab-'+x).style.display='none');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).style.display='';
+  el.classList.add('active');
+  if(t==='inventory')renderInv();
+  if(t==='riwayat')renderRiv();
+  if(t==='request')renderReq();
+}
+
+function renderInv(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const fk=document.getElementById('fkat').value;
+  const fs=document.getElementById('fst').value;
+  const f=inv.filter(d=>(!q||(d.nama.toLowerCase().includes(q)||d.kode.toLowerCase().includes(q)))&&(!fk||d.kat===fk)&&(!fs||d.status===fs));
+  document.getElementById('s-total').textContent=inv.length;
+  document.getElementById('s-tersedia').textContent=inv.filter(d=>d.status==='tersedia'||d.status==='dipakai').length;
+  document.getElementById('s-sedikit').textContent=inv.filter(d=>d.status==='sedikit').length;
+  document.getElementById('s-kritis').textContent=inv.filter(d=>d.status==='habis'||d.status==='rusak').length;
+  const tb=document.getElementById('inv-tbl');
+  tb.innerHTML=f.length?f.map(d=>`<tr>
+    <td style="font-family:monospace;font-size:12px;color:#666">${d.kode}</td>
+    <td><div style="font-weight:500">${d.nama}</div><div style="font-size:12px;color:#888">${d.proyek} · ${d.lok}</div></td>
+    <td><span class="pill">${d.kat}</span></td>
+    <td style="font-weight:500">${d.qty.toLocaleString('id-ID')} <span style="font-size:12px;color:#888">${d.sat}</span></td>
+    <td><span class="badge ${d.status}">${stLabel[d.status]}</span></td>
+    <td style="display:flex;gap:4px"><button class="btn sm" onclick="openInvModal(${d.id})"><i class="ti ti-edit"></i></button><button class="btn danger sm" onclick="hapusInv(${d.id})"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join(''):`<tr><td colspan="6"><div class="empty">Tidak ada data ditemukan</div></td></tr>`;
+}
+
+function openInvModal(id=null){
+  invEditId=id;
+  const d=id?inv.find(x=>x.id===id):null;
+  document.getElementById('inv-modal-title').textContent=id?'Edit Item':'Tambah Item Baru';
+  document.getElementById('im-kode').value=d?.kode||'';
+  document.getElementById('im-nama').value=d?.nama||'';
+  document.getElementById('im-kat').value=d?.kat||'Material Bangunan';
+  document.getElementById('im-qty').value=d?.qty??'';
+  document.getElementById('im-min').value=d?.min??'';
+  document.getElementById('im-sat').value=d?.sat||'pcs';
+  document.getElementById('im-st').value=d?.status||'tersedia';
+  document.getElementById('im-pry').value=d?.proyek||'Gedung A - Jakarta';
+  document.getElementById('im-lok').value=d?.lok||'';
+  document.getElementById('inv-modal-bg').classList.add('open');
+}
+function closeInvModal(){document.getElementById('inv-modal-bg').classList.remove('open');invEditId=null;}
+function simpanInv(){
+  const kode=document.getElementById('im-kode').value.trim();
+  const nama=document.getElementById('im-nama').value.trim();
+  if(!kode||!nama){alert('Kode dan nama wajib diisi!');return;}
+  const item={id:invEditId||invNextId++,kode,nama,kat:document.getElementById('im-kat').value,qty:parseInt(document.getElementById('im-qty').value)||0,min:parseInt(document.getElementById('im-min').value)||0,sat:document.getElementById('im-sat').value,status:document.getElementById('im-st').value,proyek:document.getElementById('im-pry').value,lok:document.getElementById('im-lok').value.trim()};
+  if(invEditId){const i=inv.findIndex(x=>x.id===invEditId);inv[i]=item;}else inv.push(item);
+  closeInvModal();renderInv();
+}
+function hapusInv(id){if(confirm('Hapus item ini?')){inv=inv.filter(x=>x.id!==id);renderInv();}}
+
+function renderRiv(){
+  const q=document.getElementById('riv-search').value.toLowerCase();
+  const fs=document.getElementById('riv-fst').value;
+  const f=riwayat.filter(d=>(!q||(d.nama.toLowerCase().includes(q)||d.petugas.toLowerCase().includes(q)))&&(!fs||d.status===fs));
+  const icons={dipinjam:'ti-tool',dikembalikan:'ti-check',hilang:'ti-alert-triangle'};
+  const iconColors={dipinjam:'#185FA5',dikembalikan:'#1D9E75',hilang:'#E24B4A'};
+  const el=document.getElementById('riv-list');
+  el.innerHTML=f.length?f.map(d=>`<div class="riv-row">
+    <div class="riv-icon"><i class="ti ${icons[d.status]||'ti-tool'}" style="font-size:16px;color:${iconColors[d.status]||'#888'}"></i></div>
+    <div class="riv-body">
+      <div class="riv-title">${d.nama} <span style="font-size:12px;font-weight:400;color:#888">× ${d.qty} ${d.sat}</span></div>
+      <div class="riv-sub">${d.petugas} · ${d.proyek}</div>
+      ${d.ket?`<div style="font-size:12px;color:#888;margin-top:3px;font-style:italic">"${d.ket}"</div>`:''}
+    </div>
+    <div class="riv-right">
+      <span class="badge ${d.status}">${rivLabel[d.status]}</span>
+      <div style="font-size:12px;color:#888;margin-top:4px">${d.tgl}</div>
+      <button class="btn danger sm" style="margin-top:4px" onclick="hapusRiv(${d.id})"><i class="ti ti-trash"></i></button>
+    </div>
+  </div>`).join(''):`<div class="empty">Belum ada riwayat penggunaan</div>`;
+}
+
+function openRivModal(){
+  const sel=document.getElementById('rv-item');
+  sel.innerHTML='<option value="">-- Pilih Item --</option>'+inv.map(d=>`<option value="${d.id}">${d.kode} — ${d.nama}</option>`).join('');
+  document.getElementById('rv-tgl').value=new Date().toISOString().slice(0,10);
+  document.getElementById('rv-qty').value='1';
+  document.getElementById('rv-ket').value='';
+  document.getElementById('rv-st').value='dipinjam';
+  document.getElementById('riv-modal-bg').classList.add('open');
+}
+function closeRivModal(){document.getElementById('riv-modal-bg').classList.remove('open');}
+function simpanRiv(){
+  const itemId=parseInt(document.getElementById('rv-item').value);
+  if(!itemId){alert('Pilih item terlebih dahulu!');return;}
+  const itm=inv.find(x=>x.id===itemId);
+  const petugas=document.getElementById('rv-petugas').value.trim();
+  if(!petugas){alert('Nama petugas wajib diisi!');return;}
+  riwayat.unshift({id:rivNextId++,itemId,nama:itm.nama,petugas,proyek:document.getElementById('rv-pry').value,tgl:document.getElementById('rv-tgl').value,qty:parseInt(document.getElementById('rv-qty').value)||1,sat:itm.sat,status:document.getElementById('rv-st').value,ket:document.getElementById('rv-ket').value.trim()});
+  closeRivModal();renderRiv();
+}
+function hapusRiv(id){if(confirm('Hapus riwayat ini?')){riwayat=riwayat.filter(x=>x.id!==id);renderRiv();}}
+
+function addReqItem(){reqItems.push({nama:'',qty:'',sat:'pcs'});renderReqForm();}
+function removeReqItem(i){if(reqItems.length>1){reqItems.splice(i,1);renderReqForm();}}
+function renderReqForm(){
+  document.getElementById('rq-items-wrap').innerHTML=reqItems.map((it,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 60px 70px 28px;gap:6px;margin-bottom:6px;align-items:center">
+      <input placeholder="Nama material / alat" value="${it.nama}" oninput="reqItems[${i}].nama=this.value" style="height:32px;padding:0 10px;border:1px solid #ccc;border-radius:8px;font-size:13px">
+      <input type="number" placeholder="Qty" value="${it.qty}" min="1" oninput="reqItems[${i}].qty=this.value" style="height:32px;padding:0 8px;border:1px solid #ccc;border-radius:8px;font-size:13px">
+      <select oninput="reqItems[${i}].sat=this.value" style="height:32px;padding:0 6px;border:1px solid #ccc;border-radius:8px;font-size:13px">
+        ${['pcs','unit','kg','m','m²','zak','roll','set','liter','batang','kaleng'].map(s=>`<option${s===it.sat?' selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="btn danger sm" style="height:32px;padding:0 6px" onclick="removeReqItem(${i})"><i class="ti ti-x"></i></button>
+    </div>`).join('');
+}
+
+function renderReq(){
+  const fs=document.getElementById('req-fst').value;
+  const f=requests.filter(d=>!fs||d.status===fs);
+  const priorTxt={normal:'',urgent:'#854F0B','very-urgent':'#A32D2D'};
+  document.getElementById('req-list').innerHTML=f.length?f.map(d=>`
+    <div class="req-card">
+      <div class="req-header">
+        <div><div style="font-weight:500;font-size:14px">${d.nama}</div><div class="req-meta">${d.proyek} · Butuh: ${d.tgl}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+          <span class="badge ${d.status}">${reqLabel[d.status]}</span>
+          ${d.prior!=='normal'?`<span style="font-size:11px;font-weight:500;color:${priorTxt[d.prior]}">${priorLabel[d.prior]}</span>`:''}
+        </div>
+      </div>
+      <div class="req-items">${d.items.map(it=>`<div style="display:flex;justify-content:space-between"><span>${it.nama}</span><span style="font-weight:500">${it.qty} ${it.sat}</span></div>`).join('')}</div>
+      ${d.ket?`<div style="font-size:12px;color:#888;margin-top:7px;font-style:italic">"${d.ket}"</div>`:''}
+      ${d.status==='pending'?`<div class="req-actions"><button class="btn sm success" onclick="ubahReqStatus(${d.id},'disetujui')"><i class="ti ti-check"></i> Setujui</button><button class="btn sm danger" onclick="ubahReqStatus(${d.id},'ditolak')"><i class="ti ti-x"></i> Tolak</button></div>`:''}
+    </div>`).join(''):`<div class="empty">Belum ada request</div>`;
+}
+
+function ubahReqStatus(id,st){const r=requests.find(x=>x.id===id);if(r)r.status=st;renderReq();}
+
+function submitReq(){
+  const nama=document.getElementById('rq-nama').value.trim();
+  if(!nama){alert('Nama pemohon wajib diisi!');return;}
+  const validItems=reqItems.filter(it=>it.nama.trim()&&it.qty);
+  if(!validItems.length){alert('Tambahkan minimal 1 item!');return;}
+  requests.unshift({id:reqNextId++,nama,proyek:document.getElementById('rq-proyek').value,tgl:document.getElementById('rq-tgl').value||'-',items:validItems.map(it=>({nama:it.nama.trim(),qty:it.qty,sat:it.sat})),ket:document.getElementById('rq-ket').value.trim(),prior:document.getElementById('rq-prior').value,status:'pending',tglReq:new Date().toISOString().slice(0,10)});
+  document.getElementById('rq-nama').value='';document.getElementById('rq-ket').value='';
+  reqItems=[{nama:'',qty:'',sat:'pcs'}];renderReqForm();renderReq();
+  const al=document.getElementById('req-alert');
+  al.className='alert success';al.textContent='Request berhasil dikirim! Status: Pending approval.';al.style.display='block';
+  setTimeout(()=>al.style.display='none',4000);
+}
+
+document.getElementById('inv-modal-bg').addEventListener('click',function(e){if(e.target===this)closeInvModal();});
+document.getElementById('riv-modal-bg').addEventListener('click',function(e){if(e.target===this)closeRivModal();});
+
+document.getElementById('rq-tgl').value=new Date().toISOString().slice(0,10);
+renderReqForm();renderInv();
+</script>
+</body>
+</html>
